@@ -16,6 +16,8 @@ npx skills add nofluffdev/402-shop-skill
 
 ### OpenClaw / ClawHub
 ```bash
+openclaw skills install @nofluffdev/402-shop
+# or via standalone ClawHub CLI:
 clawhub install 402-shop
 ```
 
