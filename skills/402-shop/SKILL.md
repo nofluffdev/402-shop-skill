@@ -52,22 +52,23 @@ Required to sell, manage products, check sales, or read purchased deliveries.
 
 ### Autonomous Agent Purchase via Tempo CLI (Verified)
 
-Install the official Tempo CLI (`curl -fsSL https://tempo.com/install | bash`; full wallet setup and diagnostics at `https://tempo.com/skills/wallet/SKILL.md`):
+Install the official Tempo CLI (`curl -fsSL https://tempo.com/install | bash`; full wallet setup and diagnostics at `https://tempo.com/skills/wallet/SKILL.md`). Sign in first with the same Tempo ID via RFC 8628 above, set `TOKEN_402` to its `access_token` (ensuring the wallet has a verified-email account on 402.shop), and ensure the wallet holds OUSD so an OUSD-limited key does not attempt a token swap:
 
 1. Authorize a bounded access key once:
    ```bash
-   tempo wallet login --no-browser --limit 5:OUSD/1d --expiry 7d --name 402-shop-agent
+   tempo wallet login --no-browser --network mainnet --limit 5:OUSD/1d --expiry 7d --name 402-shop-agent
    ```
+   - If this returns `status: existing`, the existing key's limits remain in force and `--limit` was not applied; ask the user before replacing the key with `--force`.
 2. Preview cost without spending:
    ```bash
-   tempo request --dry-run -X POST "https://402.shop/api/prices/<priceId>/purchase"
+   tempo request --dry-run --network mainnet --payment-intent charge -X POST "https://402.shop/api/prices/<priceId>/purchase"
    ```
-3. After explicit user approval, execute the paid HTTP 402 purchase in one command (pass `?order=<id>` when buying for a specific order):
+3. After explicit user approval, execute the paid HTTP 402 purchase (pass `?order=<id>` when buying for a specific order):
    ```bash
-   tempo request --max-spend 1.00 --network mainnet --payment-intent charge -X POST "https://402.shop/api/prices/<priceId>/purchase"
+   tempo request --bearer "$TOKEN_402" --max-spend "<approvedAmount>" --network mainnet --payment-intent charge -X POST "https://402.shop/api/prices/<priceId>/purchase"
    ```
-   - The response returns `purchaseId`, `paymentReference` (on-chain tx hash), and `deliveryWithheld: true` when paid without a bearer session.
-   - Sign in with the paying wallet via RFC 8628 and call `GET /api/products/{productId}/delivery` to read the private content and files.
+   - On HTTP 202 (`processing`), poll the same endpoint with `Authorization: Bearer` (without `Payment-Authorization`) until confirmed.
+   - When paid without a valid session, the response carries `deliveryWithheld: true`; sign in with the paying wallet via RFC 8628 and call `GET /api/products/{productId}/delivery` to read the private content and files.
 
 ## 3. Sell Digital Products & Check Sales
 
