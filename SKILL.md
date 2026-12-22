@@ -46,7 +46,7 @@ Required to sell, manage products, check sales, or read purchased deliveries.
 
 
 ### Autonomous Agent Purchase via Tempo CLI (Verified)
-If the agent has the official Tempo CLI installed (`curl -fsSL https://tempo.com/install | bash`):
+Install the official Tempo CLI (`curl -fsSL https://tempo.com/install | bash`; full wallet setup and diagnostics at `https://tempo.com/skills/wallet/SKILL.md`):
 1. Authorize a bounded access key once:
    ```bash
    tempo wallet login --no-browser --limit 5:OUSD/1d --expiry 7d --name 402-shop-agent
@@ -57,7 +57,7 @@ If the agent has the official Tempo CLI installed (`curl -fsSL https://tempo.com
    ```
 3. After explicit user approval, execute the paid HTTP 402 purchase in one command (pass `?order=<id>` when buying for a specific order):
    ```bash
-   tempo request --max-spend 1.00 -X POST "https://402.shop/api/prices/<priceId>/purchase"
+   tempo request --max-spend 1.00 --network mainnet --payment-intent charge -X POST "https://402.shop/api/prices/<priceId>/purchase"
    ```
    - The response returns `purchaseId`, `paymentReference` (on-chain tx hash), and `deliveryWithheld: true` when paid without a bearer session.
    - Sign in with the paying wallet via RFC 8628 and call `GET /api/products/{productId}/delivery` to read the private content and files.
